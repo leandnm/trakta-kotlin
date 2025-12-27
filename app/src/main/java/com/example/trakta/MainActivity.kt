@@ -1,6 +1,7 @@
 package com.example.trakta
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -16,15 +17,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // Creamos una variable reactiva para guardar el post
-        val postEstado = mutableStateOf<Post?>(null)
+        val userEstado = mutableStateOf<UserResponse?>(null)
 
         // Llamamos a la API
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.instance.getPost()
-                postEstado.value = response // Actualizamos el estado
+                val response = RetrofitClient.instance.getUserById()
+                userEstado.value = response // Actualizamos el estado
             } catch (e: Exception) {
-                // Manejo de error básico
+                Log.d("API_TRAKTA", "Respuesta: $e")
             }
         }
 
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     // Pasamos el estado a nuestra función de pantalla
-                    PantallaPrincipal(postEstado.value)
+                    PantallaPrincipal(userEstado.value)
                 }
             }
         }
@@ -44,33 +45,64 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PantallaPrincipal(post: Post?) {
+fun PantallaPrincipal(user: UserResponse?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        if (post == null) {
+        if (user == null) {
             // Mientras cargamos...
             CircularProgressIndicator()
             Text(text = "Cargando datos...", modifier = Modifier.padding(top = 16.dp))
         } else {
-            // Cuando los datos llegan
-            Text(
-                text = "ID: ${post.id}",
-                style = MaterialTheme.typography.labelSmall
-            )
-            Text(
-                text = post.title,
+
+            if (user.code == 200){
+                if (user.success){
+
+                    Text(
+                        text = user.message,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = user.timestamp,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = user.data.name,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = user.data.email,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = " ${user.data.age}",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                } else {
+                    Text(
+                        text = "Usuario no Encontrado",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                }
+
+            } else {
+                Text(
+                text = "Usuario no Encontrado",
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = post.body,
-                style = MaterialTheme.typography.bodyLarge
-            )
+                color = MaterialTheme.colorScheme.primary)
+            }
+
+            // if succexx
+            // Cuando los datos llegan
+
+
         }
     }
 }
