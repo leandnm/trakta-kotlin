@@ -1,5 +1,8 @@
 package com.example.trakta
 
+import android.R
+import java.util.ArrayList
+
 // Representa el objeto interno dentro de "data"
 data class UserData(
     val id: Int,
@@ -15,4 +18,13 @@ data class UserResponse(
     val success: Boolean,
     val timestamp: String,
     val data: UserData // Aquí conectamos con el objeto interno
+)
+
+data class UserList(
+    val code: Int,
+    val message: String,
+    val success: Boolean,
+    val timestamp: String,
+    val data: ArrayList<UserData>
+
 )
